@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}Organiser dashboard{% endblock %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-4">
+  <h1 class="h3 mb-0">Organiser dashboard</h1>
+  <a class="btn btn-primary" href="{% url 'event_create' %}"><i class="bi bi-plus-lg me-1"></i>New event</a>
+</div>
+
+<div class="row g-3 mb-4">
+  <div class="col-md-4"><div class="card shadow-sm border-0"><div class="card-body"><div class="text-body-secondary small">My events</div><div class="display-6">{{ totals.events }}</div></div></div></div>
+  <div class="col-md-4"><div class="card shadow-sm border-0"><div class="card-body"><div class="text-body-secondary small">Seats booked</div><div class="display-6">{{ totals.booked }}</div></div></div></div>
+  <div class="col-md-4"><div class="card shadow-sm border-0"><div class="card-body"><div class="text-body-secondary small">Awaiting approval</div><div class="display-6">{{ totals.pending }}</div></div></div></div>
+</div>
+
+{% if rows %}
+<div class="table-responsive card shadow-sm border-0">
+  <table class="table table-hover align-middle mb-0">
+    <thead class="table-light"><tr><th>Event</th><th>Date</th><th>Seats</th><th>Pending</th><th>Status</th><th></th></tr></thead>
+    <tbody>
+    {% for row in rows %}
+      <tr>
+        <td><a href="{% url 'event_detail' row.event.pk %}">{{ row.event.title }}</a></td>
+        <td>{{ row.event.start_datetime|date:"j M Y" }}</td>
+        <td>{{ row.event.seats_taken }} / {{ row.event.capacity }}</td>
+        <td>{% if row.pending %}<span class="badge text-bg-warning">{{ row.pending }}</span>{% else %}0{% endif %}</td>
+        <td><span class="badge text-bg-{% if row.event.status == 'published' %}success{% elif row.event.status == 'draft' %}secondary{% else %}danger{% endif %}">{{ row.event.get_status_display }}</span></td>
+        <td class="text-end">
+          <a class="btn btn-sm btn-outline-secondary" href="{% url 'event_registrations' row.event.pk %}">Registrations</a>
+          <a class="btn btn-sm btn-outline-secondary" href="{% url 'event_update' row.event.pk %}">Edit</a>
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="text-center py-5 text-body-secondary">
+  <p class="fs-5">You have not created any events yet.</p>
+  <a class="btn btn-primary" href="{% url 'event_create' %}">Create your first event</a>
+</div>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}Register for {{ event.title }}{% endblock %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-lg-7">
+    <div class="card shadow-sm border-0">
+      <div class="card-body p-4">
+        <h1 class="h3">Register for {{ event.title }}</h1>
+        <p class="text-body-secondary">
+          {{ event.start_datetime|date:"D, j M Y · H:i" }} &middot; {{ event.venue }} &middot;
+          {{ event.seats_left }} seat{{ event.seats_left|pluralize }} left
+          {% if event.requires_approval %}&middot; <span class="badge text-bg-info">Organiser approval required</span>{% endif %}
+        </p>
+        <form method="post" novalidate>
+          {% csrf_token %}
+          {% include "events/_form_fields.html" %}
+          <div class="d-flex gap-2">
+            <button class="btn btn-primary" type="submit"><i class="bi bi-ticket-perforated me-1"></i>Confirm registration</button>
+            <a class="btn btn-outline-secondary" href="{% url 'event_detail' event.pk %}">Back</a>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

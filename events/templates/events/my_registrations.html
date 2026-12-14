@@ -1,0 +1,42 @@
+{% extends "base.html" %}
+{% block title %}My registrations{% endblock %}
+{% block content %}
+<h1 class="h3 mb-4">My registrations</h1>
+{% if registrations %}
+<div class="table-responsive card shadow-sm border-0">
+  <table class="table table-hover align-middle mb-0">
+    <thead class="table-light">
+      <tr><th>Event</th><th>When</th><th class="text-center">Tickets</th><th>Total</th><th>Status</th><th></th></tr>
+    </thead>
+    <tbody>
+    {% for reg in registrations %}
+      <tr>
+        <td>{% if reg.event_cached %}<a href="{% url 'event_detail' reg.event_cached.pk %}">{{ reg.event_cached.title }}</a>{% else %}<em>Event removed</em>{% endif %}</td>
+        <td>{{ reg.event_cached.start_datetime|date:"j M Y · H:i" }}</td>
+        <td class="text-center">{{ reg.tickets }}</td>
+        <td>{% if reg.event_cached.price == 0 %}Free{% else %}BHD {{ reg.total_price }}{% endif %}</td>
+        <td>
+          {% if reg.status == 'confirmed' %}<span class="badge text-bg-success">Confirmed</span>
+          {% elif reg.status == 'pending' %}<span class="badge text-bg-warning">Pending approval</span>
+          {% else %}<span class="badge text-bg-secondary">Cancelled</span>{% endif %}
+        </td>
+        <td class="text-end">
+          {% if reg.is_active %}
+          <form method="post" action="{% url 'cancel_my_registration' reg.pk %}" onsubmit="return confirm('Cancel this registration?');">
+            {% csrf_token %}<button class="btn btn-sm btn-outline-danger">Cancel</button>
+          </form>
+          {% endif %}
+        </td>
+      </tr>
+    {% endfor %}
+    </tbody>
+  </table>
+</div>
+{% else %}
+<div class="text-center py-5 text-body-secondary">
+  <i class="bi bi-ticket-perforated display-3"></i>
+  <p class="mt-3 fs-5">You have no registrations yet.</p>
+  <a href="{% url 'home' %}" class="btn btn-primary">Browse events</a>
+</div>
+{% endif %}
+{% endblock %}
